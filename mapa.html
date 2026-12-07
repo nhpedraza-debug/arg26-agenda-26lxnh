@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>VOYAGE · Mapa de Huacalera</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/voyage-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/voyage-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#1f2933;--muted:#5b6770;--line:#d9d2c3;--paper:#faf7f1;--hotel:#b42318;--tur:#1a4f9c;--city:#3d6b35;--hl:#fff3c4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+header{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:#fff}
+h1{margin:0;font-size:18px;letter-spacing:.02em}
+h1 small{font-weight:400;color:var(--muted);font-size:13px}
+.sub{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.bar button{font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+.bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wrap{display:flex;flex-direction:column;height:calc(100% - 0px)}
+#map{flex:0 0 58vh;min-height:320px;background:#e8e4da}
+#lista{flex:1 1 auto;overflow:auto;padding:8px 10px 28px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:2px 4px 8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.item{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:7px;cursor:pointer}
+.item.sel{background:var(--hl);border-color:#e0b100}
+.num{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.item h3{margin:0;font-size:15px}
+.item p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.item .km{color:var(--ink);font-weight:600}
+.links{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:12.5px;text-decoration:none;color:var(--tur);border:1px solid #c5d5ee;border-radius:999px;padding:4px 9px;background:#f3f7fd}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.pin b{transform:rotate(45deg);color:#fff;font:700 13px system-ui,sans-serif}
+.lbl{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:600 12px system-ui,sans-serif;color:var(--ink);box-shadow:none;white-space:nowrap}
+.lbl:before{display:none}
+.nota{font-size:12px;color:var(--muted);padding:8px 6px}
+.aviso{display:none;margin:10px 14px;padding:10px 12px;border:1px solid #e0b100;background:var(--hl);border-radius:8px;font-size:13px}
+@media (min-width:900px){
+  .wrap{flex-direction:row;height:calc(100vh - 118px)}
+  #map{flex:1 1 62%;height:auto}
+  #lista{flex:0 0 400px;border-left:1px solid var(--line)}
+}
+@media print{.bar,.links{display:none}#map{flex:0 0 420px}.wrap{display:block}#lista{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>VOYAGE <small>· NORTE ARGENTINO 2026 · Mapa de Huacalera</small></h1>
+  <p class="sub">Hotel, puntos turísticos y ciudades · plan v1.24 · armado el dom 6 dic 2026 · tocá un punto de la lista para verlo en el mapa</p>
+</header>
+<div class="bar">
+  <button id="bQ" class="on">Quebrada (el plan)</button>
+  <button id="bT">Todo, hasta La Quiaca</button>
+  <button id="bH">Hotel</button>
+  <span style="flex:1"></span>
+  <button data-capa="calles" class="capa on">Calles</button>
+  <button data-capa="relieve" class="capa">Relieve</button>
+  <button data-capa="satelite" class="capa">Satélite</button>
+</div>
+<div class="aviso" id="aviso">El mapa de fondo no cargó (sin conexión o sin señal). La lista de abajo y los botones de Google Maps y Apple Maps funcionan igual.</div>
+<div class="wrap">
+  <div id="map"></div>
+  <div id="lista">
+    <div class="leg">
+      <span><i class="dot" style="background:var(--hotel)"></i>Hotel</span>
+      <span><i class="dot" style="background:var(--tur)"></i>Punto turístico del plan</span>
+      <span><i class="dot" style="background:var(--city)"></i>Ciudad</span>
+    </div>
+    <div id="items"></div>
+    <p class="nota">Las distancias son de ida desde el hotel. «Recta» sale de las coordenadas de Google de cada punto y es exacta; «por ruta» es un estimado sin rutear. Las ciudades están ubicadas por el centro, no por un punto verificado. El mapa no dibuja rutas.</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var HOTEL=[-23.437342,-65.351311];
+var P=[
+ {n:'H',t:'hotel',nom:'Hotel Huacalera',lat:-23.437342,lon:-65.351311,pid:'ChIJFRmThxTPBJQRRGei6y3RcqU',dia:'Base del dom 6 al vie 11 dic',det:'RN9 km 1790 · check-in 14:00 · checkout 10:00 · recepción +54 9 3885 81-3427',ruta:null,q:1},
+ {n:'1',t:'tur',nom:'Monolito del Trópico de Capricornio',lat:-23.4477778,lon:-65.3516667,pid:'ChIJ6Z24jxnPBJQRJnCpuqmC93U',dia:'Dom 6',det:'Sobre la RN9, al sur del hotel. 10 minutos.',ruta:'≈ 1 km',q:1},
+ {n:'2',t:'tur',nom:'Iglesia de Uquía',lat:-23.3033827,lon:-65.356282,pid:'ChIJX1sHSJXDBJQRXKB3K_ANpn8',dia:'Lun 7 · 11:30',det:'Ángeles Arcabuceros y cerros rojos. Lunes 10–13 y 14–17 según Google.',ruta:'≈ 16 km',q:1},
+ {n:'3',t:'city',nom:'Tilcara',lat:-23.5776,lon:-65.3936,pid:null,dia:'Jue 10 · 12:45',det:'Plaza, almuerzo, supermercado. YPF en la RN9 km 1784.',ruta:'≈ 17 km',q:1},
+ {n:'4',t:'tur',nom:'Pucará de Tilcara',lat:-23.5859893,lon:-65.4036763,pid:'ChIJBdnyvkfLBJQRatyxD0Jgnqo',dia:'Jue 10 · 11:00',det:'Con el Jardín Botánico de Altura. Cierra los lunes.',ruta:'≈ 19 km',q:1},
+ {n:'5',t:'tur',nom:'Humahuaca · Monumento a la Independencia',lat:-23.2040221,lon:-65.3504965,pid:'ChIJsdfmNYXpBJQRVg0ZKD0DNmg',dia:'Mié 9 · 12:00',det:'Cabildo, calles de adobe, almuerzo. YPF ACA en Belgrano 750.',ruta:'≈ 28 a 35 km',q:1},
+ {n:'6',t:'tur',nom:'Purmamarca · Paseo de los Colorados',lat:-23.746434,lon:-65.5021248,pid:'ChIJ-_zk57RJG5QRYf_jNG-jzIE',dia:'Mar 8 · 11:15',det:'Cerro de los Siete Colores, plaza y feria. No tiene nafta.',ruta:'≈ 40 km',q:1},
+ {n:'7',t:'tur',nom:'Mirador del Hornocal',lat:-23.1973864,lon:-65.1934934,pid:'ChIJVRZBj1LnBJQRHmzCtOzv3gc',dia:'Mié 9 · 15:00',det:'4.350 m. Desde Humahuaca, 25 km de ripio por la RP73. Abierto 10–18.',ruta:'≈ 55 a 60 km',q:1},
+ {n:'8',t:'tur',nom:'Salinas Grandes',lat:-23.6085346,lon:-65.8645729,pid:'ChIJQZC-zIxVA5QRayNRepzGZJE',dia:'Mar 8 · 15:15',det:'3.450 m. Parador de la RN52 km 60, por la Cuesta de Lipán (4.170 m). Abierto 9–18.',ruta:'≈ 105 km',q:1},
+ {n:'9',t:'city',nom:'San Salvador de Jujuy',lat:-24.1858,lon:-65.2995,pid:null,dia:'De paso (dom 6 y vie 11)',det:'Capital de la provincia. Los domingos los supermercados cierran a las 14:00.',ruta:'≈ 100 km',q:0},
+ {n:'10',t:'city',nom:'La Quiaca',lat:-22.1023,lon:-65.5928,pid:null,dia:'Fuera del plan',det:'Frontera con Bolivia, al norte por la RN9.',ruta:'≈ 190 km',q:0}
+];
+var COL={hotel:'#b42318',tur:'#1a4f9c',city:'#3d6b35'};
+function recta(a,b){var R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;
+  var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function gmap(p){var q=p.lat+','+p.lon;return 'https://www.google.com/maps/search/?api=1&query='+q+(p.pid?'&query_place_id='+p.pid:'');}
+function gdir(p){var q=p.lat+','+p.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+q+(p.pid?'&destination_place_id='+p.pid:'');}
+function amap(p){return 'https://maps.apple.com/?ll='+p.lat+','+p.lon+'&q='+encodeURIComponent(p.nom);}
+function kmtxt(p){if(p.t==='hotel')return '';var r=recta(HOTEL,[p.lat,p.lon]);
+  return '<span class="km">'+p.ruta+' por ruta</span> · '+(r<10?r.toFixed(1):Math.round(r)).toString().replace('.',',')+' km en línea recta';}
+var marcas={},mapa=null;
+function elegir(n,mover){
+  var its=document.querySelectorAll('.item');for(var i=0;i<its.length;i++)its[i].classList.toggle('sel',its[i].getAttribute('data-n')===n);
+  if(mapa&&marcas[n]){if(mover)mapa.setView(marcas[n].getLatLng(),Math.max(mapa.getZoom(),12),{animate:true});marcas[n].openPopup();}
+}
+(function lista(){
+  var h='';for(var i=0;i<P.length;i++){var p=P[i];
+    h+='<div class="item" data-n="'+p.n+'"><div class="num" style="background:'+COL[p.t]+'">'+p.n+'</div><div><h3>'+p.nom+'</h3>'+
+       '<p><b>'+p.dia+'</b>'+(p.t==='hotel'?'':' · '+kmtxt(p))+'</p><p>'+p.det+'</p>'+
+       '<div class="links"><a href="'+gmap(p)+'" target="_blank" rel="noopener">Google Maps</a><a href="'+gdir(p)+'" target="_blank" rel="noopener">Cómo llegar</a><a href="'+amap(p)+'" target="_blank" rel="noopener">Apple Maps</a></div></div></div>';}
+  document.getElementById('items').innerHTML=h;
+  var its=document.querySelectorAll('.item');
+  for(var j=0;j<its.length;j++)(function(el){el.addEventListener('click',function(e){if(e.target.tagName==='A')return;elegir(el.getAttribute('data-n'),true);
+    if(window.innerWidth<900)document.getElementById('map').scrollIntoView({behavior:'smooth'});});})(its[j]);
+})();
+(function mapaInit(){
+  if(typeof L==='undefined'){document.getElementById('aviso').style.display='block';document.getElementById('map').style.display='none';return;}
+  mapa=L.map('map',{zoomControl:true,scrollWheelZoom:true});
+  var capas={
+    calles:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+    relieve:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap · OpenTopoMap (CC-BY-SA)'}),
+    satelite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes © Esri'})
+  };
+  var actual='calles',errores=0;capas.calles.addTo(mapa);
+  for(var k in capas)capas[k].on('tileerror',function(){errores++;if(errores===6)document.getElementById('aviso').style.display='block';});
+  var bs=document.querySelectorAll('.capa');
+  for(var b=0;b<bs.length;b++)(function(el){el.addEventListener('click',function(){var c=el.getAttribute('data-capa');if(c===actual)return;
+    mapa.removeLayer(capas[actual]);capas[c].addTo(mapa);actual=c;for(var x=0;x<bs.length;x++)bs[x].classList.toggle('on',bs[x]===el);});})(bs[b]);
+  var todos=[],queb=[];
+  for(var i=0;i<P.length;i++){var p=P[i];
+    var ic=L.divIcon({className:'',html:'<div class="pin" style="background:'+COL[p.t]+'"><b>'+p.n+'</b></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]});
+    var m=L.marker([p.lat,p.lon],{icon:ic,title:p.nom,zIndexOffset:p.t==='hotel'?1000:0}).addTo(mapa);
+    m.bindPopup('<b>'+p.n+' · '+p.nom+'</b><br>'+p.dia+(p.t==='hotel'?'':'<br>'+kmtxt(p))+'<br><a href="'+gdir(p)+'" target="_blank" rel="noopener">Cómo llegar</a>');
+    var iz=(p.n==='H'||p.n==='3');m.bindTooltip(p.nom.split(' · ')[0],{permanent:true,direction:iz?'left':'right',offset:[iz?-12:12,-18],className:'lbl'});
+    (function(n){m.on('click',function(){elegir(n,false);});})(p.n);
+    marcas[p.n]=m;todos.push([p.lat,p.lon]);if(p.q)queb.push([p.lat,p.lon]);}
+  L.circle(HOTEL,{radius:20000,color:'#b42318',weight:1,fill:false,dashArray:'4 6'}).addTo(mapa).bindTooltip('20 km del hotel',{sticky:true});
+  L.circle(HOTEL,{radius:50000,color:'#b42318',weight:1,fill:false,dashArray:'4 6'}).addTo(mapa).bindTooltip('50 km del hotel',{sticky:true});
+  L.control.scale({imperial:false}).addTo(mapa);
+  function ver(pts,el){mapa.fitBounds(pts,{padding:[40,40]});var bb=['bQ','bT','bH'];for(var i=0;i<bb.length;i++)document.getElementById(bb[i]).classList.toggle('on',bb[i]===el);}
+  document.getElementById('bQ').addEventListener('click',function(){ver(queb,'bQ');});
+  document.getElementById('bT').addEventListener('click',function(){ver(todos,'bT');});
+  document.getElementById('bH').addEventListener('click',function(){mapa.setView(HOTEL,13);ver.call(null,[HOTEL,[-23.4477778,-65.3516667]],'bH');mapa.setView(HOTEL,14);});
+  ver(queb,'bQ');
+  window.addEventListener('resize',function(){mapa.invalidateSize();});
+})();
+</script>
+</body>
+</html>
