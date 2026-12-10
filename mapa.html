@@ -49,7 +49,7 @@ h1 small{font-weight:400;color:var(--muted);font-size:13px}
 <body>
 <header>
   <h1>VOYAGE <small>· NORTE ARGENTINO 2026 · Mapa de Huacalera</small></h1>
-  <p class="sub">Hotel, puntos turísticos y ciudades · plan v1.25 · tocá un punto de la lista para verlo en el mapa · <a href="mobile.html">VOYAGE celular</a> · <a href="index.html">VOYAGE compu</a> · <a href="7dias.html">7 días</a></p>
+  <p class="sub">Hotel, puntos turísticos y ciudades · plan v1.26 · tocá un punto de la lista para verlo en el mapa · <a href="mobile.html">VOYAGE celular</a> · <a href="index.html">VOYAGE compu</a> · <a href="7dias.html">7 días</a></p>
 </header>
 <div class="bar">
   <button id="bQ" class="on">Quebrada (el plan)</button>
@@ -80,12 +80,13 @@ var P=[
  {n:'H',t:'hotel',nom:'Hotel Huacalera',lat:-23.437342,lon:-65.351311,pid:'ChIJFRmThxTPBJQRRGei6y3RcqU',dia:'Base del dom 6 al vie 11 dic',det:'RN9 km 1790 · check-in 14:00 · checkout 10:00 · recepción +54 9 3885 81-3427',ruta:null,q:1},
  {n:'1',t:'tur',nom:'Monolito del Trópico de Capricornio',lat:-23.4477778,lon:-65.3516667,pid:'ChIJ6Z24jxnPBJQRJnCpuqmC93U',dia:'Dom 6',det:'Sobre la RN9, al sur del hotel. 10 minutos.',ruta:'≈ 1 km',q:1},
  {n:'2',t:'tur',nom:'Iglesia de Uquía',lat:-23.3033827,lon:-65.356282,pid:'ChIJX1sHSJXDBJQRXKB3K_ANpn8',dia:'Lun 7 · 11:30',det:'Ángeles Arcabuceros y cerros rojos. Lunes 10–13 y 14–17 según Google.',ruta:'≈ 16 km',q:1},
- {n:'3',t:'city',nom:'Tilcara',lat:-23.5776,lon:-65.3936,pid:null,dia:'Jue 10 · 12:45',det:'Plaza, almuerzo, supermercado. YPF en la RN9 km 1784.',ruta:'≈ 17 km',q:1},
- {n:'4',t:'tur',nom:'Pucará de Tilcara',lat:-23.5859893,lon:-65.4036763,pid:'ChIJBdnyvkfLBJQRatyxD0Jgnqo',dia:'Jue 10 · 11:00',det:'Con el Jardín Botánico de Altura. Cierra los lunes.',ruta:'≈ 19 km',q:1},
- {n:'5',t:'tur',nom:'Humahuaca · Monumento a la Independencia',lat:-23.2040221,lon:-65.3504965,pid:'ChIJsdfmNYXpBJQRVg0ZKD0DNmg',dia:'Mié 9 · 12:00',det:'Cabildo, calles de adobe, almuerzo. YPF ACA en Belgrano 750.',ruta:'≈ 28 a 35 km',q:1},
+ {n:'3',t:'city',nom:'Tilcara',lat:-23.5776,lon:-65.3936,pid:null,dia:'Jue 10 · de paso',det:'Plaza, supermercado. YPF en la RN9 km 1784.',ruta:'≈ 17 km',q:1},
+ {n:'4',t:'tur',nom:'Pucará de Tilcara',lat:-23.5859893,lon:-65.4036763,pid:'ChIJBdnyvkfLBJQRatyxD0Jgnqo',dia:'Jue 10 · 15:00',det:'Con el Jardín Botánico de Altura. Último ingreso ≈ 17:15. Cierra los lunes.',ruta:'≈ 19 km',q:1},
+ {n:'5',t:'tur',nom:'Humahuaca · Monumento a la Independencia',lat:-23.2040221,lon:-65.3504965,pid:'ChIJsdfmNYXpBJQRVg0ZKD0DNmg',dia:'Jue 10 · 17:05',det:'Monumento, plaza y Cabildo; merienda en La Casona (Tucumán 43). YPF ACA en Belgrano 750.',ruta:'≈ 28 a 35 km',q:1},
  {n:'6',t:'tur',nom:'Purmamarca · Paseo de los Colorados',lat:-23.746434,lon:-65.5021248,pid:'ChIJ-_zk57RJG5QRYf_jNG-jzIE',dia:'Mar 8 · 11:15',det:'Cerro de los Siete Colores, plaza y feria. No tiene nafta.',ruta:'≈ 40 km',q:1},
  {n:'7',t:'tur',nom:'Mirador del Hornocal',lat:-23.1973864,lon:-65.1934934,pid:'ChIJVRZBj1LnBJQRHmzCtOzv3gc',dia:'Mié 9 · 15:00',det:'4.350 m. Desde Humahuaca, 25 km de ripio por la RP73. Abierto 10–18.',ruta:'≈ 55 a 60 km',q:1},
  {n:'8',t:'tur',nom:'Salinas Grandes',lat:-23.6085346,lon:-65.8645729,pid:'ChIJQZC-zIxVA5QRayNRepzGZJE',dia:'Mar 8 · 15:15',det:'3.450 m. Parador de la RN52 km 60, por la Cuesta de Lipán (4.170 m). Abierto 9–18.',ruta:'≈ 105 km',q:1},
+ {n:'11',t:'tur',nom:'Garganta del Diablo (Tilcara)',lat:-23.5945158,lon:-65.374598,pid:'ChIJT52tVVMzG5QRTFdWeDhjUgM',dia:'Jue 10 · 13:50',det:'Desde Tilcara, 8 km de ripio de montaña. Abierta 8–18, entrada en efectivo. Mirador bajando escaleras.',ruta:'≈ 25 km',q:1},
  {n:'9',t:'city',nom:'San Salvador de Jujuy',lat:-24.1858,lon:-65.2995,pid:null,dia:'De paso (dom 6 y vie 11)',det:'Capital de la provincia. Los domingos los supermercados cierran a las 14:00.',ruta:'≈ 100 km',q:0},
  {n:'10',t:'city',nom:'La Quiaca',lat:-22.1023,lon:-65.5928,pid:null,dia:'Fuera del plan',det:'Frontera con Bolivia, al norte por la RN9.',ruta:'≈ 190 km',q:0}
 ];
